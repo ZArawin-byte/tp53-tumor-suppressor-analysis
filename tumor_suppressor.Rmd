@@ -1,0 +1,119 @@
+---
+title: "TP53 Tumor Suppressor Analysis"
+author: "Zahra Waezzada"
+date: "Summer 2024 — Fred Hutchinson Cancer Center"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+## Load libraries and data
+
+```{r libraries}
+library(readr)
+library(dplyr)
+library(ggplot2)
+```
+
+```{r load-data}
+tp53_data <- read_csv("tcga_tp53_clinical.csv")
+```
+
+## Inspect
+
+```{r inspect}
+colnames(tp53_data)
+```
+
+## Filter to rows with non-missing fields of interest
+
+```{r filter}
+df_filtered <- tp53_data |>
+  filter(
+    !is.na(TP53_mutation),
+    !is.na(ajcc_stage),
+    !is.na(days_to_death)
+  )
+
+head(df_filtered)
+```
+
+## Summary statistics
+
+```{r summary}
+summary(df_filtered$ajcc_stage)
+summary(df_filtered$days_to_death)
+summary(df_filtered$TP53_mutation)
+```
+
+## Cancer stage distribution by TP53 mutation status
+
+```{r stage-by-mutation, fig.width=8, fig.height=5}
+ggplot(df_filtered, aes(x = ajcc_stage, fill = TP53_mutation)) +
+  geom_bar(position = "dodge") +
+  labs(
+    title = "Cancer Stage Distribution by TP53 Mutation",
+    x = "Cancer Stage",
+    y = "Number of Patients",
+    fill = "TP53 Mutation"
+  ) +
+  theme_minimal(base_size = 14) +
+  scale_fill_manual(values = c("#FF6F61", "#009688")) +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+```
+
+## Survival time by TP53 mutation status (overall)
+
+```{r survival-overall, fig.width=8, fig.height=5}
+ggplot(df_filtered, aes(x = TP53_mutation, y = days_to_death, fill = TP53_mutation)) +
+  geom_boxplot() +
+  labs(
+    title = "Survival Time by TP53 Mutation Status",
+    x = "TP53 Mutation",
+    y = "Days to Death"
+  ) +
+  theme_minimal(base_size = 14) +
+  scale_fill_manual(values = c("#FF6F61", "#009688")) +
+  theme(plot.title = element_text(hjust = 0.5, face = "bold"))
+```
+
+## Survival time across cancer types
+
+```{r survival-by-cancer, fig.width=10, fig.height=7}
+ggplot(df_filtered, aes(x = TP53_mutation, y = days_to_death, fill = TP53_mutation)) +
+  geom_boxplot() +
+  facet_wrap(~ cancer_type, scales = "free_y") +
+  labs(
+    title = "Survival Time by TP53 Mutation Status Across Cancer Types",
+    x = "TP53 Mutation",
+    y = "Days to Death",
+    fill = "TP53 Mutation"
+  ) +
+  theme_minimal(base_size = 14) +
+  scale_fill_manual(values = c("#FF6F61", "#009688")) +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    strip.background = element_rect(fill = "lightgray"),
+    strip.text = element_text(face = "bold")
+  )
+```
+
+## Cancer stage distribution faceted by cancer type
+
+```{r stage-by-cancer-type, fig.width=10, fig.height=7}
+ggplot(df_filtered, aes(x = ajcc_stage, fill = TP53_mutation)) +
+  geom_bar(position = "dodge") +
+  facet_wrap(~ cancer_type) +
+  labs(
+    title = "Cancer Stage Distribution by TP53 Mutation and Cancer Type",
+    x = "Cancer Stage",
+    y = "Count"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5),
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+```

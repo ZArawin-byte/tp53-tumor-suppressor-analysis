@@ -1,0 +1,15 @@
+# R / RStudio
+.Rhistory
+.Rapp.history
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj
+
+# knitr / rmarkdown output
+*.html
+*_files/
+*_cache/
+
+# OS
+.DS_Store
